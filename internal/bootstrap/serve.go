@@ -12,7 +12,7 @@ func StartServer() {
 	cfg, err := config.LoadConfig(".")
 
 	if err != nil {
-		log.Fatalf("env failed to load: %v", err, cfg)
+		log.Fatalf("env failed to load: %v", err)
 	}
 
 	log.Println("env loaded successfully")
