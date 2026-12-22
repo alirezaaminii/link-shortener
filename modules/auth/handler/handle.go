@@ -83,7 +83,7 @@ func Login(c *fiber.Ctx) error {
 	}
 
 	return c.JSON(fiber.Map{
-		"message": "Successfully Logined",
+		"message": "Successfully Login",
 		"token":   token,
 		"user_id": user.ID,
 	})

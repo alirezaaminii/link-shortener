@@ -5,7 +5,8 @@ import (
 
 	"alirezaaminii.github.io/link-shortener/config"
 	"alirezaaminii.github.io/link-shortener/database"
-	authRuuter "alirezaaminii.github.io/link-shortener/modules/auth/routes"
+	authRouter "alirezaaminii.github.io/link-shortener/modules/auth/routes"
+	userRouter "alirezaaminii.github.io/link-shortener/modules/user/routes"
 	"github.com/gofiber/fiber/v2"
 )
 
@@ -27,7 +28,8 @@ func StartServer() {
 	_ = db
 
 	app := fiber.New()
-	authRuuter.RegisterRoute(app)
+	authRouter.RegisterRoute(app)
+	userRouter.UserRoute(app)
 
 	log.Fatal(app.Listen(":" + cfg.PORT))
 }
