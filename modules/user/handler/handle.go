@@ -2,6 +2,7 @@ package handler
 
 import (
 	"errors"
+	"fmt"
 	"strings"
 
 	"alirezaaminii.github.io/link-shortener/database"
@@ -38,15 +39,15 @@ func GetProfile(c *fiber.Ctx) error {
 func UpdateProfile(c *fiber.Ctx) error {
 	userID := cast.ToUint(c.Locals(constants.USER_ID_KEY))
 	if userID == 0 {
-		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"message": "Unauthorized Access"})
+		return fiber.NewError(fiber.StatusUnauthorized, "Unauthorized Access")
 	}
 
 	var input dto.UpdateProfileDTO
 	if err := c.BodyParser(&input); err != nil {
-		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Cannot parse request body"})
+		return fiber.NewError(fiber.StatusBadRequest, "Cannot parse request body")
 	}
 	if input.FirstName == nil && input.LastName == nil {
-		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Provide first_name or last_name"})
+		return fiber.NewError(fiber.StatusBadRequest, "Provide first_name or last_name")
 	}
 	if input.FirstName != nil {
 		name := strings.TrimSpace(*input.FirstName)
@@ -63,9 +64,9 @@ func UpdateProfile(c *fiber.Ctx) error {
 	var user models.User
 	if err := database.DB.First(&user, userID).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"message": "User Not Found"})
+			return fiber.NewError(fiber.StatusNotFound, "User Not Found")
 		}
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Cannot load user"})
+		return fmt.Errorf("load user: %w", err)
 	}
 
 	updates := map[string]interface{}{}
@@ -77,10 +78,10 @@ func UpdateProfile(c *fiber.Ctx) error {
 	}
 	result := database.DB.Model(&user).Updates(updates)
 	if result.Error != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Cannot update user"})
+		return fmt.Errorf("update user: %w", result.Error)
 	}
 	if result.RowsAffected == 0 {
-		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"message": "User Not Found"})
+		return fiber.NewError(fiber.StatusNotFound, "User Not Found")
 	}
 	return c.JSON(fiber.Map{
 		"message": "Successfully Updated",
