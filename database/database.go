@@ -6,9 +6,12 @@ import (
 	"net/url"
 
 	"alirezaaminii.github.io/link-shortener/config"
+	"alirezaaminii.github.io/link-shortener/models"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 )
+
+var DB *gorm.DB
 
 func Connect(cfg config.Config) (*gorm.DB, error) {
 	dbURL := &url.URL{
@@ -27,5 +30,11 @@ func Connect(cfg config.Config) (*gorm.DB, error) {
 		return nil, fmt.Errorf("connect to database: %w", err)
 	}
 
-	return db, nil
+	DB = db
+	err = DB.AutoMigrate(&models.Link{}, &models.User{})
+	if err != nil {
+		return nil, err
+	}
+
+	return DB, nil
 }

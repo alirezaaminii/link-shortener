@@ -5,6 +5,7 @@ import (
 
 	"alirezaaminii.github.io/link-shortener/config"
 	"alirezaaminii.github.io/link-shortener/database"
+	authRuuter "alirezaaminii.github.io/link-shortener/modules/auth/routes"
 	"github.com/gofiber/fiber/v2"
 )
 
@@ -22,14 +23,11 @@ func StartServer() {
 		log.Fatal(err)
 	}
 
-	log.Println("database loaded successfully")
+	log.Println("database connected successfully")
 	_ = db
 
 	app := fiber.New()
-
-	app.Get("/", func(c *fiber.Ctx) error {
-		return c.SendString("Link shortener is running")
-	})
+	authRuuter.RegisterRoute(app)
 
 	log.Fatal(app.Listen(":" + cfg.PORT))
 }

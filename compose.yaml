@@ -1,12 +1,14 @@
 services:
   db:
-    image: postgres:17
+    image: postgres:17-alpine
+    container_name: postgres_db
+    restart: always
     environment:
       POSTGRES_DB: ${DB_NAME:?Set DB_NAME in .env}
       POSTGRES_USER: ${DB_USER:?Set DB_USER in .env}
       POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
     ports:
-      - "${DB_HOST}:${DB_PORT}:${DB_PORT}"
+      - "${DB_HOST}:${DB_PORT}:${DB_CONTAINER_PORT}"
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
