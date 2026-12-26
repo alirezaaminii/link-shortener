@@ -7,6 +7,7 @@ import (
 	"alirezaaminii.github.io/link-shortener/database"
 	appErrors "alirezaaminii.github.io/link-shortener/internal/errors"
 	authRouter "alirezaaminii.github.io/link-shortener/modules/auth/routes"
+	linkRouter "alirezaaminii.github.io/link-shortener/modules/link/routes"
 	userRouter "alirezaaminii.github.io/link-shortener/modules/user/routes"
 	"github.com/gofiber/fiber/v2"
 )
@@ -31,6 +32,7 @@ func StartServer() {
 	app := fiber.New(fiber.Config{ErrorHandler: appErrors.Handler})
 	authRouter.RegisterRoute(app)
 	userRouter.UserRoute(app)
+	linkRouter.LinkRoute(app)
 
 	log.Fatal(app.Listen(":" + cfg.PORT))
 }

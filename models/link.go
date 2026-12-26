@@ -10,5 +10,4 @@ type Link struct {
 	Visits      uint64 `gorm:"not null;default:0"`
 
 	UserID uint
-	User   User `gorm:"constraint:OnUpdate:CASCADE,OnDelete:CASCADE;"`
 }
